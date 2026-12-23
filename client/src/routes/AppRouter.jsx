@@ -3,6 +3,8 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import PublicLayout from '../layouts/PublicLayout';
 import AdminLayout from '../layouts/AdminLayout';
 import ProtectedRoute from '../components/auth/ProtectedRoute';
+import AdminRoute from '../components/auth/AdminRoute';
+import GuestRoute from '../components/auth/GuestRoute';
 
 // Public Pages (15)
 import HomePage from '../pages/public/HomePage';
@@ -66,9 +68,25 @@ export default function AppRouter() {
         <Route path="/404" element={<NotFoundPage />} />
         <Route path="/503" element={<ServiceUnavailablePage />} />
 
-        {/* User Auth & Phase 2 Portal (4) */}
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/forgot-access" element={<ForgotAccessPage />} />
+        {/* Guest-Only Auth Pages */}
+        <Route
+          path="/login"
+          element={
+            <GuestRoute mode="user">
+              <LoginPage />
+            </GuestRoute>
+          }
+        />
+        <Route
+          path="/forgot-access"
+          element={
+            <GuestRoute mode="user">
+              <ForgotAccessPage />
+            </GuestRoute>
+          }
+        />
+
+        {/* Protected User Portal Pages */}
         <Route
           path="/my-enquiries"
           element={
@@ -90,11 +108,25 @@ export default function AppRouter() {
         <Route path="*" element={<NotFoundPage />} />
       </Route>
 
-      {/* Admin Login (standalone, outside sidebar layout) */}
-      <Route path="/admin/login" element={<AdminLoginPage />} />
+      {/* Admin Login (Guest-only for admins) */}
+      <Route
+        path="/admin/login"
+        element={
+          <GuestRoute mode="admin">
+            <AdminLoginPage />
+          </GuestRoute>
+        }
+      />
 
-      {/* Authenticated Admin Panel Layout (14 modules) */}
-      <Route path="/admin" element={<AdminLayout />}>
+      {/* Protected Admin Panel Layout (ALL 14 modules guarded by AdminRoute) */}
+      <Route
+        path="/admin"
+        element={
+          <AdminRoute>
+            <AdminLayout />
+          </AdminRoute>
+        }
+      >
         <Route index element={<Navigate to="/admin/dashboard" replace />} />
         <Route path="dashboard" element={<AdminDashboardPage />} />
         <Route path="enquiries" element={<AdminEnquiriesPage />} />
